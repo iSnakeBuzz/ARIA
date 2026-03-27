@@ -48,7 +48,7 @@ jobs:
             **Message:** ${{ github.event.head_commit.message }}
           files: |
             aria-paper/build/libs/aria-paper-*.jar
-            aria-fabric/build/libs/aria-fabric-*.jar
+            aria-fabric/build/libs/ariafabric-*.jar
           prerelease: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
