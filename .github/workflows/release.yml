@@ -33,7 +33,9 @@ jobs:
         run: echo "sha=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
 
       - name: Build all modules
-        run: ./gradlew :aria-paper:build :aria-fabric:build --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew :aria-paper:build :aria-fabric:build --no-daemon
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
