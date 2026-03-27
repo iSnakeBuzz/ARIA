@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "hehy",
+  "version": "${version}",
+  "name": "hehy",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/hehy/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-datagen": [
+      "rip.snake.hehy.client.HehyDataGenerator"
+    ],
+    "client": [
+      "rip.snake.hehy.client.HehyClient"
+    ],
+    "main": [
+      "rip.snake.hehy.Hehy"
+    ]
+  },
+  "mixins": [
+    "hehy.mixins.json",
+    {
+      "config": "hehy.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}

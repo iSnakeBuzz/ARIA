@@ -1,0 +1,6 @@
+plugins {
+    id 'java'
+}
+
+// Sin dependencias externas de Minecraft aquí
+// Solo lógica pura de packets

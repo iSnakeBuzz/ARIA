@@ -1,0 +1,6 @@
+name: aria-paper
+version: '1.0.0-BETA'
+main: rip.snake.ariaPaper.Aria
+api-version: '1.21'
+authors: [iSnakeBuzz]
+website: https://snake.rip
