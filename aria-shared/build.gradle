@@ -1,6 +1,7 @@
 plugins {
-    id 'java'
+    id 'java-library'  // cambiá 'java' por 'java-library', habilita 'api'
 }
 
-// Sin dependencias externas de Minecraft aquí
-// Solo lógica pura de packets
+dependencies {
+    api 'com.google.code.gson:gson:2.13.2'
+}
