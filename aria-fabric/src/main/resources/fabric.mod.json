@@ -1,29 +1,29 @@
 {
   "schemaVersion": 1,
-  "id": "hehy",
+  "id": "aria",
   "version": "${version}",
-  "name": "hehy",
+  "name": "aria",
   "description": "",
   "authors": [],
   "contact": {},
   "license": "All-Rights-Reserved",
-  "icon": "assets/hehy/icon.png",
+  "icon": "assets/aria/icon.png",
   "environment": "*",
   "entrypoints": {
     "fabric-datagen": [
-      "rip.snake.hehy.client.HehyDataGenerator"
+      "rip.snake.aria.client.AriaDataGenerator"
     ],
     "client": [
-      "rip.snake.hehy.client.HehyClient"
+      "rip.snake.aria.client.AriaClient"
     ],
     "main": [
-      "rip.snake.hehy.Hehy"
+      "rip.snake.aria.Aria"
     ]
   },
   "mixins": [
-    "hehy.mixins.json",
+    "aria.mixins.json",
     {
-      "config": "hehy.client.mixins.json",
+      "config": "aria.client.mixins.json",
       "environment": "client"
     }
   ],

@@ -1,9 +1,9 @@
-package rip.snake.hehy.client;
+package rip.snake.aria.client;
 
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 
-public class HehyDataGenerator implements DataGeneratorEntrypoint {
+public class AriaDataGenerator implements DataGeneratorEntrypoint {
 
     @Override
     public void onInitializeDataGenerator(FabricDataGenerator fabricDataGenerator) {
