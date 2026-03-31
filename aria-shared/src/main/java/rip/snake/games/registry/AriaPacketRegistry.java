@@ -4,6 +4,11 @@ import rip.snake.games.packets.AriaPacket;
 import rip.snake.games.packets.AriaPacketType;
 import rip.snake.games.packets.both.PingPacket;
 import rip.snake.games.packets.both.PongPacket;
+import rip.snake.games.packets.client.CinematicCancelPacket;
+import rip.snake.games.packets.client.CinematicEnterEditPacket;
+import rip.snake.games.packets.client.CinematicExitEditPacket;
+import rip.snake.games.packets.client.CinematicStartPacket;
+import rip.snake.games.packets.server.CinematicAddKeyframePacket;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,7 +34,12 @@ public class AriaPacketRegistry {
     public static void init() {
         registerAll(
                 PingPacket.class,
-                PongPacket.class
+                PongPacket.class,
+                CinematicStartPacket.class,
+                CinematicCancelPacket.class,
+                CinematicEnterEditPacket.class,
+                CinematicExitEditPacket.class,
+                CinematicAddKeyframePacket.class
         );
     }
 

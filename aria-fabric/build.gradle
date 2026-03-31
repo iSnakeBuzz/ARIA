@@ -52,6 +52,13 @@ dependencies {
     testAnnotationProcessor("org.projectlombok:lombok:1.18.44")
 }
 
+loom {
+    runs {
+        client {
+            programArgs "--username", "1Snake", "--width", "1280", "--height", "720"
+        }
+    }
+}
 processResources {
     inputs.property "version", project.version
     inputs.property "minecraft_version", project.minecraft_version

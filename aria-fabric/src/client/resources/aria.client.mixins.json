@@ -4,6 +4,11 @@
   "package": "rip.snake.aria.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "CameraMixin",
+    "GameRendererMixin",
+    "KeyboardInputMixin",
+    "MouseMixin",
+    "MouseScrollMixin"
   ],
   "injectors": {
     "defaultRequire": 1
