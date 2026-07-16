@@ -1,100 +1,177 @@
-# ARIA — Anomalous Relay Intrusion Agent
+# ARIA — Asynchronous Relay for Interactive Adventures
 
-> *"Fue detectado por primera vez en los logs del servidor. Una entidad sin nombre,*
-> *sin origen. Los archivos decían que no existía. Los jugadores decían que sí.*
-> *Lo llamamos Anomalía 0. Ahora tiene nombre: Herobrine."*
+> A lightweight developer toolkit for building synchronized, cross-platform Minecraft events on Paper and Fabric.
 
-**ARIA** es el nombre en clave de la Operación diseñada para derrotar a Herobrine
-de una vez por todas. No es un plugin. No es un mod. Es un evento en tiempo real,
-coordinado, sincronizado y vivo — donde cada acción importa y cada segundo cuenta.
+**ARIA** is an event-development API built by **Snake Studios**. It lets you create real-time, server-driven Minecraft experiences that span both Paper servers and Fabric clients through a single shared packet protocol.
 
-Tres equipos. Una misión. Cero margen de error.
+## What is ARIA?
 
----
+- **Cross-platform event toolkit**: one API for Paper server plugins and Fabric client mods.
+- **Type-safe packet bus**: define packets as Java records or classes, register them once, and send/receive on both sides.
+- **Built-in cinematic system**: program smooth camera sequences from the server and play them back on the Fabric client.
+- **Lightweight**: the shared core is pure Java and only depends on Gson. Server and client modules add minimal overhead.
 
-## El Evento
+## Use cases
 
-Herobrine no puede ser derrotado por un solo jugador ni por un solo equipo.
-Su poder está fragmentado — distribuido en tres frentes simultáneos que deben
-ser neutralizados al mismo tiempo.
+- Multi-phase server events with synchronized HUD/state across players.
+- Cinematic cutscenes triggered from the server.
+- Real-time minigame coordination between server logic and client visuals.
+- Custom client-side effects driven by Paper commands or game state.
 
-ARIA divide a los jugadores en **tres equipos independientes**, cada uno con su
-propio set de minijuegos, objetivos y mecánicas. Ningún equipo puede ver lo que
-hace el otro. Pero todos afectan lo mismo: **la vida de Herobrine**.
+## Quick start
 
-Cada tarea completada le quita vida. Cada fallo se la devuelve.
-Todo ocurre en tiempo real. Todo es sincronizado.
+Include the modules in your Gradle project:
 
-    [ EQUIPO ALFA ]      [ EQUIPO BETA ]      [ EQUIPO GAMMA ]
-      Minijuego 1          Minijuego A           Tarea I
-      Minijuego 2          Minijuego B           Tarea II
-      Minijuego 3          Minijuego C           Tarea III
-           │                    │                    │
-           └────────────────────┴────────────────────┘
-                                │
-                        [ HEROBRINE HP ]
-                        ████████░░░░░░░░
+```kotlin
+// Packet definitions (required on both sides)
+implementation(project(":aria-shared"))
 
----
+// Paper plugin side
+implementation(project(":aria-paper"))
 
-## Arquitectura Técnica
+// Fabric mod side
+implementation(project(":aria-fabric"))
+```
 
-ARIA como sistema es la infraestructura de comunicación que hace posible
-que el evento sea sincrónico entre servidor (Paper) y cliente (Fabric).
+Register the default packets on startup (already done in `AriaPlugin` and `AriaClient`):
 
-### aria-shared
+```java
+AriaPacketRegistry.init();
+```
 
-El núcleo compartido. Contiene todas las definiciones de paquetes, el registro
-y el codec para serialización dinámica de JSON con Gson. Sin dependencias de
-Paper ni Fabric — Java puro.
+Both sides communicate over the single channel `aria:packets`.
 
-- AriaPacket — interfaz base para todos los paquetes
-- AriaPacketRegistry — mapea identificadores de tipo a clases Java
-- AriaPacketCodec — serializa/deserializa con el envelope pattern
-- packets/ — SyncHudPacket, PlayerRankPacket, ClientActionPacket...
+## Architecture
 
-### aria-paper
+### `aria-shared`
 
-Lado servidor. Plugin de Paper que actúa como transmisor y receptor de paquetes
-ARIA sobre plugin messaging channels. Orquesta el estado del evento en tiempo real.
+Pure Java library containing packet definitions, the packet registry, and the JSON codec.
 
-- AriaPlugin — entry point, inicializa el bus y registra canales
-- AriaIncomingHandler — escucha aria:packets y enruta paquetes decodificados
-- AriaPacketBus — API para enviar paquetes a jugadores específicos
+- `rip.snake.games.packets.AriaPacket` — marker interface for every packet.
+- `rip.snake.games.packets.AriaPacketType` — annotation that assigns a packet type id.
+- `rip.snake.games.registry.AriaPacketRegistry` — maps packet ids to classes.
+- `rip.snake.games.codec.AriaPacketCodec` — encodes and decodes envelope JSON.
+- `rip.snake.games.bus.AriaPacketBus<S>` — generic bus for registering packet handlers.
 
-### aria-fabric
+### `aria-paper`
 
-Lado cliente. Mod de Fabric que intercepta custom payload packets mediante un
-Mixin, decodifica los envelopes ARIA y los despacha localmente en el cliente.
+Paper plugin side.
 
-- AriaEnvelopePayload — wrapper del canal aria:packets en Fabric
-- AriaClientSender — envía paquetes del cliente al servidor
-- AriaClientPacketBus — bus de eventos client-side
-- mixin/CustomPayloadMixin — intercepta payloads antes de que Fabric los descarte
+- `rip.snake.ariapaper.AriaPlugin` — entry point; registers the `aria:packets` plugin channel.
+- `rip.snake.ariapaper.bus.AriaPaperBus` — sends packets to players.
+- `rip.snake.ariapaper.listeners.AriaIncomingHandler` — routes incoming packets into the bus.
 
----
+### `aria-fabric`
 
-## Protocolo
+Fabric client mod side.
 
-Todos los paquetes viajan por un único canal (aria:packets) como envelope JSON:
+- `rip.snake.aria.client.AriaClient` — client mod initializer.
+- `rip.snake.aria.client.bus.AriaFabricBus` — sends packets to the server.
+- `rip.snake.aria.client.payloads.AriaEnvelopePayload` — Fabric custom payload wrapper for `aria:packets`.
 
-{ "type": "aria:sync_hud", "data": { "herobrine_hp": 340, "team": "ALFA" } }
+## Defining a packet
 
-Paper (Servidor)                     Fabric (Cliente)
-────────────────                     ─────────────────
-AriaPacketBus                        AriaClientPacketBus
-└─ encode(packet)    ──────►         CustomPayloadMixin
-aria:packets                      └─ decode(envelope)
-└─ dispatch(packet)
+```java
+import rip.snake.games.packets.AriaPacket;
+import rip.snake.games.packets.AriaPacketType;
 
-AriaIncomingHandler  ◄──────         AriaClientSender
-└─ decode(envelope)                  └─ encode(packet)
+@AriaPacketType("aria:ping")
+public record PingPacket() implements AriaPacket {
+}
+```
 
----
+Or with fields:
 
-## Contexto
+```java
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import rip.snake.games.packets.AriaPacket;
+import rip.snake.games.packets.AriaPacketType;
 
-ARIA fue desarrollado como el backbone del evento principal de la red HyCraft.
-Este repositorio es de uso interno del equipo de desarrollo.
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@AriaPacketType("aria:cinematic_add_keyframe")
+public class CinematicAddKeyframePacket implements AriaPacket {
+    private double x, y, z;
+    private float yaw, pitch, fov;
+    private float roll;
+}
+```
 
-*"No estábamos seguros de poder detenerlo. Pero lo intentamos de todas formas."*
+Register it alongside the defaults:
+
+```java
+AriaPacketRegistry.registerAll(
+    MyPacket.class
+);
+```
+
+The wire format is a single JSON envelope:
+
+```json
+{
+  "type": "aria:ping",
+  "data": {}
+}
+```
+
+## Sending & receiving
+
+### Paper → Fabric
+
+```java
+// Server side
+AriaPaperBus.BUS.on(CinematicStartPacket.class, (player, packet) -> {
+    player.sendMessage("Cinematic started: " + packet.cinematicId);
+});
+
+AriaPaperBus.sendPacket(player, new CinematicStartPacket("intro", keyframes));
+```
+
+### Fabric → Paper
+
+```java
+// Client side
+AriaFabricBus.BUS.on(CinematicAddKeyframePacket.class, (player, packet) -> {
+    // handle incoming keyframe
+});
+
+AriaFabricBus.sendPacket(new PingPacket());
+```
+
+## Built-in cinematic system
+
+ARIA ships with a cinematic camera workflow out of the box:
+
+- `CinematicStartPacket` — server tells the client to play a sequence of keyframes.
+- `CinematicAddKeyframePacket` — client sends the server a keyframe while in edit mode.
+- `CinematicEnterEditPacket` / `CinematicExitEditPacket` — toggle client editing mode.
+- `CinematicCancelPacket` — cancel playback.
+
+The Fabric client includes Catmull-Rom and natural cubic spline interpolators, so camera paths stay smooth.
+
+## Development
+
+Build all modules:
+
+```bash
+./gradlew build
+```
+
+Run a Paper test server:
+
+```bash
+./gradlew :aria-paper:runServer
+```
+
+Run a Fabric client:
+
+```bash
+./gradlew :aria-fabric:runClient
+```
+
+## Contributing
+
+ARIA is developed by **Snake Studios**. Issues and pull requests are welcome.
