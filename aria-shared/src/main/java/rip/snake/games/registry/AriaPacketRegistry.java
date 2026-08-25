@@ -8,6 +8,8 @@ import rip.snake.games.packets.client.CinematicCancelPacket;
 import rip.snake.games.packets.client.CinematicEnterEditPacket;
 import rip.snake.games.packets.client.CinematicExitEditPacket;
 import rip.snake.games.packets.client.CinematicStartPacket;
+import rip.snake.games.packets.client.OrbitalCameraCancelPacket;
+import rip.snake.games.packets.client.OrbitalCameraStartPacket;
 import rip.snake.games.packets.server.CinematicAddKeyframePacket;
 
 import java.util.HashMap;
@@ -39,7 +41,9 @@ public class AriaPacketRegistry {
                 CinematicCancelPacket.class,
                 CinematicEnterEditPacket.class,
                 CinematicExitEditPacket.class,
-                CinematicAddKeyframePacket.class
+                CinematicAddKeyframePacket.class,
+                OrbitalCameraStartPacket.class,
+                OrbitalCameraCancelPacket.class
         );
     }
 

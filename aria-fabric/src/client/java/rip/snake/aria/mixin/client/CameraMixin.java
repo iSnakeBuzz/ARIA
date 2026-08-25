@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import rip.snake.aria.client.cinematic.CinematicController;
 import rip.snake.aria.client.cinematic.CinematicEditController;
+import rip.snake.aria.client.orbital.OrbitalCameraController;
 
 /**
  * Mixin into Camera to override position and rotation when a cinematic is active.
@@ -51,10 +52,24 @@ public abstract class CameraMixin {
     }
 
     @Inject(method = "update", at = @At("TAIL"))
+    private void aria$overrideOrbitalCamera(World area, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickDelta, CallbackInfo ci) {
+        OrbitalCameraController orbital = OrbitalCameraController.getInstance();
+        if (!orbital.isActive()) return;
+        // Don't interfere if a cinematic is active (cinematic takes priority)
+        if (CinematicController.getInstance().isActive()) return;
+
+        orbital.updateCamera(tickDelta, focusedEntity);
+
+        this.setPos(orbital.getCamX(), orbital.getCamY(), orbital.getCamZ());
+        this.setRotation(orbital.getCamYaw(), orbital.getCamPitch());
+    }
+
+    @Inject(method = "update", at = @At("TAIL"))
     private void aria$previewEditRoll(World area, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickDelta, CallbackInfo ci) {
         CinematicEditController editCtrl = CinematicEditController.getInstance();
         if (!editCtrl.isEditing()) return;
         if (CinematicController.getInstance().isActive()) return;
+        if (OrbitalCameraController.getInstance().isActive()) return;
 
         float roll = (float) Math.toRadians(editCtrl.getCurrentRoll());
         if (roll != 0.0f) {

@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import rip.snake.aria.client.cinematic.CinematicController;
 import rip.snake.aria.client.cinematic.CinematicEditController;
+import rip.snake.aria.client.orbital.OrbitalCameraController;
 
 /**
  * Mixin into GameRenderer to override FOV when a cinematic is active or being edited.
@@ -27,6 +28,12 @@ public abstract class GameRendererMixin {
         CinematicEditController editController = CinematicEditController.getInstance();
         if (editController.isEditing()) {
             cir.setReturnValue(editController.getCurrentFov());
+            return;
+        }
+
+        OrbitalCameraController orbital = OrbitalCameraController.getInstance();
+        if (orbital.isActive()) {
+            cir.setReturnValue(orbital.getCamFov());
         }
     }
 

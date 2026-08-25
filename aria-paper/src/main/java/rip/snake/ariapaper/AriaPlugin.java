@@ -7,8 +7,10 @@ import rip.snake.ariapaper.bus.AriaPaperBus;
 import rip.snake.ariapaper.cinematic.CinematicManager;
 import rip.snake.ariapaper.cinematic.CinematicStorage;
 import rip.snake.ariapaper.command.CinematicCommand;
+import rip.snake.ariapaper.command.OrbitalCameraCommand;
 import rip.snake.ariapaper.listeners.AriaIncomingHandler;
 import rip.snake.ariapaper.listeners.PlayerListener;
+import rip.snake.ariapaper.orbital.OrbitalCameraManager;
 import rip.snake.games.codec.AriaPacketCodec;
 import rip.snake.games.packets.both.PingPacket;
 import rip.snake.games.packets.both.PongPacket;
@@ -45,6 +47,11 @@ public final class AriaPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(cinematicManager, this);
 
         Bukkit.getCommandMap().register("aria", new CinematicCommand(cinematicManager));
+
+        // Orbital camera system
+        OrbitalCameraManager orbitalManager = new OrbitalCameraManager();
+        getServer().getPluginManager().registerEvents(orbitalManager, this);
+        Bukkit.getCommandMap().register("aria", new OrbitalCameraCommand(orbitalManager));
 
         getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
     }

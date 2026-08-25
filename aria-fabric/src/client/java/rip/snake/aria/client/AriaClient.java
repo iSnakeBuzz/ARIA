@@ -19,10 +19,13 @@ import rip.snake.games.packets.client.CinematicCancelPacket;
 import rip.snake.games.packets.client.CinematicEnterEditPacket;
 import rip.snake.games.packets.client.CinematicExitEditPacket;
 import rip.snake.games.packets.client.CinematicStartPacket;
+import rip.snake.games.packets.client.OrbitalCameraCancelPacket;
+import rip.snake.games.packets.client.OrbitalCameraStartPacket;
 import rip.snake.games.packets.server.CinematicAddKeyframePacket;
 import rip.snake.games.registry.AriaPacketRegistry;
 import rip.snake.aria.client.cinematic.CinematicController;
 import rip.snake.aria.client.cinematic.CinematicEditController;
+import rip.snake.aria.client.orbital.OrbitalCameraController;
 
 public class AriaClient implements ClientModInitializer {
 
@@ -56,6 +59,15 @@ public class AriaClient implements ClientModInitializer {
 
         AriaFabricBus.BUS.on(CinematicExitEditPacket.class, (player, pkt) -> {
             CinematicEditController.getInstance().exitEditMode();
+        });
+
+        // Orbital camera handlers
+        AriaFabricBus.BUS.on(OrbitalCameraStartPacket.class, (player, pkt) -> {
+            OrbitalCameraController.getInstance().start(pkt);
+        });
+
+        AriaFabricBus.BUS.on(OrbitalCameraCancelPacket.class, (player, pkt) -> {
+            OrbitalCameraController.getInstance().cancel(pkt.cameraId);
         });
 
         // Registrar receiver de Fabric API — sin Mixin
